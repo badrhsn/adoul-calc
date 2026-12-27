@@ -153,7 +153,25 @@
     last.dues = {
       title: 'حساب المستحقات',
       total: r.total,
-      lines: [['قيمة المعاملة', r.value]].concat(rows.filter(function (x) { return x[2] !== 'sub'; }))
+      lines: [['قيمة المعاملة', r.value]].concat(rows.filter(function (x) { return x[2] !== 'sub'; })),
+      pdf: {
+        title: 'بيان المصاريف',
+        file: 'masarif',
+        total: r.total,
+        // Same rows and labels as the web app's DuesPDF.
+        rows: [
+          ['قيمة المعاملة', "Prix d'acquisition", r.value],
+          ['مصاريف التسجيل', "Droit d'enregistrement", r.registry_investement],
+          ['مصاريف التقييد', 'Droit de conservation foncière', r.expenses],
+          ['شهادة الملكية', 'Certificat de propriété', r.ownership],
+          ['أتعاب العدل', 'Honoraires Adel', r.price],
+          ['الضريبة على القيمة المضافة (10%)', 'TVA 10%', r.valueAddedTax],
+          ['مصاريف الملف', 'Timbres et expéditions', r.folder_price]
+        ].concat(r.mortage_fee_1 || r.mortage_fee_2 ? [
+          ['مصاريف الرهن 1', "Frais d'hypothèque 1", r.mortage_fee_1],
+          ['مصاريف الرهن 2', "Frais d'hypothèque 2", r.mortage_fee_2]
+        ] : [])
+      }
     };
   }
 
@@ -204,7 +222,24 @@
     last.profit = {
       title: 'ضريبة الأرباح العقارية',
       total: r.final_price,
-      lines: rows.filter(function (x) { return x[2] !== 'sub' && x[2] !== 'off'; })
+      lines: rows.filter(function (x) { return x[2] !== 'sub' && x[2] !== 'off'; }),
+      pdf: {
+        title: 'ضريبة الأرباح العقارية',
+        file: 'plus-value',
+        total: r.final_price,
+        rows: [
+          ['ثمن الشراء', "Prix d'achat", r.purchase_price],
+          ['سنة الشراء', "Année d'achat", r.purchase_year ? String(r.purchase_year) : '—'],
+          r.purchase_year ? ['معامل التحيين', 'Coefficient de réévaluation', rateText(r.tva_rate_value)] : null,
+          ['ثمن البيع', 'Prix de vente', r.selling_price],
+          hasInv ? ['نفقات الاستثمار المحيَّنة', "Dépenses d'investissement réévaluées", r.updated_investement] : null,
+          ['الثمن الخاضع للضريبة', 'Profit imposable', r.price_with_tva],
+          ['الإبراء الضريبي', 'Quitus fiscal', r.tva],
+          ['مصاريف جزافية (15%)', 'Frais forfaitaires (15%)', r.price_tva_15],
+          ['الضريبة 20%', 'Impôt 20%', r.pay_price20],
+          ['الضريبة 3%', 'Minimum 3%', r.pay_price3]
+        ].filter(Boolean)
+      }
     };
   }
 
@@ -293,8 +328,8 @@
 
   showTab(state.tab);
 
-  // ---------- share ----------
-  $('#share').addEventListener('click', function () {
+  // ---------- share as text ----------
+  function shareText() {
     var r = last[state.tab];
     if (!r) return;
     var text = r.title + '\n' + r.lines.map(function (l) {
@@ -305,6 +340,98 @@
     } else {
       copy(text, 'تم نسخ النتيجة');
     }
+  }
+  $('#share-text').addEventListener('click', shareText);
+
+  // ---------- office info ----------
+  var OFFICE_KEY = 'adoul-calc:office';
+  var officeForm = $('#office-form');
+  var afterOffice = null;
+  function office() {
+    try { return JSON.parse(localStorage.getItem(OFFICE_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function openOffice(then) {
+    afterOffice = then || null;
+    var o = office();
+    $$('input', officeForm).forEach(function (el) { el.value = o[el.name] || ''; });
+    $('#office-sheet').hidden = false;
+  }
+  function closeOffice() { $('#office-sheet').hidden = true; afterOffice = null; }
+  officeForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var o = {};
+    $$('input', officeForm).forEach(function (el) { o[el.name] = el.value.trim(); });
+    try { localStorage.setItem(OFFICE_KEY, JSON.stringify(o)); } catch (err) {}
+    var then = afterOffice;
+    closeOffice();
+    toast('تم حفظ معلومات المكتب');
+    if (then) then();
+  });
+  $('#office-cancel').addEventListener('click', closeOffice);
+  $('#office-sheet').addEventListener('click', function (e) { if (e.target.id === 'office-sheet') closeOffice(); });
+  $('#office-open').addEventListener('click', function () { openOffice(); });
+
+  // ---------- PDF ----------
+  var pdfFile = null;
+  function today() {
+    var d = new Date();
+    return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+  }
+  function showSpinner(preview) {
+    preview.textContent = '';
+    var sp = document.createElement('span');
+    sp.className = 'spinner';
+    sp.setAttribute('aria-label', 'جارٍ الإنشاء');
+    preview.appendChild(sp);
+  }
+  function openPdf() {
+    var r = last[state.tab];
+    if (!r) return;
+    // First time: ask for the names that go at the top of the page.
+    if (!office().name1) return openOffice(openPdf);
+    pdfFile = null;
+    var preview = $('#pdf-preview');
+    showSpinner(preview);
+    $('#pdf-save').disabled = true;
+    $('#pdf-sheet').hidden = false;
+    var date = today();
+    window.AdoulPdf.build({ title: r.pdf.title, date: date, office: office(), rows: r.pdf.rows, total: r.pdf.total })
+      .then(function (out) {
+        var name = r.pdf.file + '-' + date.split('/').reverse().join('-') + '.pdf';
+        pdfFile = new File([out.blob], name, { type: 'application/pdf' });
+        preview.textContent = '';
+        preview.appendChild(out.canvas);
+        $('#pdf-save').disabled = false;
+      })
+      .catch(function () {
+        $('#pdf-sheet').hidden = true;
+        toast('تعذّر إنشاء الملف، حاول مرة أخرى');
+      });
+  }
+  $('#pdf-open').addEventListener('click', openPdf);
+  $('#pdf-close').addEventListener('click', function () { $('#pdf-sheet').hidden = true; });
+  $('#pdf-sheet').addEventListener('click', function (e) { if (e.target.id === 'pdf-sheet') $('#pdf-sheet').hidden = true; });
+  $('#pdf-office').addEventListener('click', function () { $('#pdf-sheet').hidden = true; openOffice(openPdf); });
+  $('#pdf-save').addEventListener('click', function () {
+    if (!pdfFile) return;
+    // The share sheet is the way to save a file from a home-screen app on
+    // iPhone ("Save to Files"), and also offers WhatsApp, Mail, Print.
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      navigator.share({ files: [pdfFile] }).catch(function () {});
+      return;
+    }
+    var url = URL.createObjectURL(pdfFile);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = pdfFile.name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  });
+  // Load the PDF fonts early so the first PDF opens quickly.
+  window.addEventListener('load', function () {
+    setTimeout(function () { window.AdoulPdf.preload().catch(function () {}); }, 1500);
   });
 
   function copy(text, msg) {

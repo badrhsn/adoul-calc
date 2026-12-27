@@ -27,10 +27,15 @@
         <h1>حاسبة التوثيق</h1>
         <p>مكتب التوثيق العدلي</p>
       </div>
-      <button type="button" class="install-chip" id="install-chip" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
-        تثبيت
-      </button>
+      <div class="top-actions">
+        <button type="button" class="install-chip" id="install-chip" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+          تثبيت
+        </button>
+        <button type="button" class="icon-btn" id="office-open" aria-label="معلومات المكتب">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>
+        </button>
+      </div>
     </div>
     <nav class="tabs" role="tablist" aria-label="الحاسبات">
       <button type="button" role="tab" id="tab-dues" aria-controls="panel-dues" aria-selected="true">حساب المستحقات</button>
@@ -186,9 +191,9 @@
       <span>المجموع</span>
       <b id="totalbar-value"></b>
     </button>
-    <button type="button" class="share" id="share" aria-label="مشاركة النتيجة">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>
-      مشاركة
+    <button type="button" class="share" id="pdf-open" aria-label="تحميل النتيجة PDF">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6m0 0-2.5-2.5M12 17l2.5-2.5"/></svg>
+      PDF
     </button>
   </div>
 
@@ -238,10 +243,55 @@
     </div>
   </div>
 
+  <!-- PDF preview -->
+  <div class="sheet-backdrop" id="pdf-sheet" hidden>
+    <div class="sheet pdf-sheet" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <h2 id="pdf-title">ملف PDF</h2>
+      <div class="pdf-preview" id="pdf-preview"><span class="spinner" aria-label="جارٍ الإنشاء"></span></div>
+      <button type="button" class="primary" id="pdf-save" disabled>
+        حفظ أو إرسال الملف
+      </button>
+      <p class="pdf-help">اختر «حفظ في الملفات» أو أرسله مباشرة عبر واتساب.</p>
+      <div class="sheet-row">
+        <button type="button" class="secondary" id="share-text">مشاركة كنص</button>
+        <button type="button" class="secondary" id="pdf-office">تعديل معلومات المكتب</button>
+      </div>
+      <button type="button" class="later" id="pdf-close">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Office info, shown at the top of the PDF -->
+  <div class="sheet-backdrop" id="office-sheet" hidden>
+    <form class="sheet office" id="office-form" role="dialog" aria-modal="true" aria-labelledby="office-title" autocomplete="off" novalidate>
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <h2 id="office-title">معلومات المكتب</h2>
+      <p class="sheet-sub">تظهر في رأس ملف PDF. تُحفظ على هذا الهاتف فقط.</p>
+      <fieldset>
+        <legend>العدل الأول</legend>
+        <label class="field"><span>الاسم الكامل</span><span class="input"><input name="name1" dir="rtl" placeholder="الاسم والنسب"></span></label>
+        <label class="field"><span>الهاتف</span><span class="input"><input name="phone1" type="tel" inputmode="tel" placeholder="06 00 00 00 00"></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>العدل الثاني <small>(اختياري)</small></legend>
+        <label class="field"><span>الاسم الكامل</span><span class="input"><input name="name2" dir="rtl" placeholder="الاسم والنسب"></span></label>
+        <label class="field"><span>الهاتف</span><span class="input"><input name="phone2" type="tel" inputmode="tel" placeholder="06 00 00 00 00"></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>المكتب</legend>
+        <label class="field"><span>الدائرة (المدينة)</span><span class="input"><input name="city" dir="rtl" placeholder="اسم المدينة"></span></label>
+        <label class="field"><span>العنوان</span><span class="input"><input name="address" dir="rtl" placeholder="عنوان المكتب"></span></label>
+      </fieldset>
+      <button type="submit" class="primary">حفظ</button>
+      <button type="button" class="later" id="office-cancel">إلغاء</button>
+    </form>
+  </div>
+
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="rates.js"></script>
   <script src="calc.js"></script>
+  <script src="pdf.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

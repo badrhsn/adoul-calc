@@ -250,7 +250,7 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 14px calc(var(--safe-bott
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 60;
-  bottom: calc(var(--safe-bottom) + 90px);
+  top: calc(var(--safe-top) + 14px);
   background: var(--ink); color: #fff; border-radius: 14px; padding: 11px 16px;
   font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
   display: flex; gap: 12px; align-items: center; max-width: calc(100% - 28px);
@@ -268,3 +268,37 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 14px calc(var(--safe-bott
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Header actions ---------- */
+.top-actions { margin-inline-start: auto; display: flex; gap: 8px; align-items: center; }
+.top-actions .install-chip { margin-inline-start: 0; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; padding: 0;
+}
+.icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+
+/* ---------- PDF sheet ---------- */
+.pdf-sheet h2 { margin: 0 0 12px; }
+.pdf-preview {
+  position: relative; margin: 0 auto 14px; width: min(100%, 300px); aspect-ratio: 595 / 842;
+  background: #fff; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 10px 28px rgba(28,37,46,.18);
+  display: grid; place-items: center;
+}
+.pdf-preview canvas { width: 100%; height: 100%; display: block; }
+.spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--gold); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.primary:disabled { opacity: .55; }
+.pdf-help { margin: 6px 0 12px; font-size: 12.5px; color: var(--muted); }
+.sheet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.secondary { border: 1.5px solid var(--line); background: var(--field); border-radius: 12px; padding: 11px 8px; font-weight: 700; font-size: 13.5px; color: var(--ink); }
+
+/* ---------- Office form ---------- */
+.office { text-align: start; }
+.office h2, .office .sheet-sub { text-align: center; }
+.office fieldset { border: 0; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.office legend { font-size: 13px; font-weight: 700; color: var(--gold-lo); margin-bottom: 8px; padding: 0; }
+.office legend small { color: var(--muted); font-weight: 400; }
+.office .input input { direction: ltr; text-align: right; font-size: 16px; padding: 11px 12px; }
+.office .input input[dir="rtl"] { direction: rtl; }
