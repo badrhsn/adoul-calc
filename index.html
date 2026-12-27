@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>حاسبة التوثيق</title>
+  <meta name="description" content="حساب المستحقات وضريبة الأرباح العقارية">
+  <meta name="theme-color" content="#1C252E">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="حاسبة التوثيق">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/Almarai-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/Almarai-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/logo.png" alt="" width="34" height="31">
+      <div>
+        <h1>حاسبة التوثيق</h1>
+        <p>مكتب التوثيق العدلي</p>
+      </div>
+      <button type="button" class="install-chip" id="install-chip" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+        تثبيت
+      </button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="الحاسبات">
+      <button type="button" role="tab" id="tab-dues" aria-controls="panel-dues" aria-selected="true">حساب المستحقات</button>
+      <button type="button" role="tab" id="tab-profit" aria-controls="panel-profit" aria-selected="false">ضريبة الأرباح العقارية</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ حساب المستحقات ============ -->
+    <section class="panel" id="panel-dues" role="tabpanel" aria-labelledby="tab-dues">
+      <form class="calc" data-calc="dues" autocomplete="off" novalidate>
+        <div class="card">
+          <h2>المعاملة</h2>
+          <label class="field hero">
+            <span>قيمة المعاملة</span>
+            <span class="input"><input name="value" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+            <small class="hint" data-hint="value"></small>
+          </label>
+          <div class="field">
+            <span id="papers-label">عدد الأوراق</span>
+            <div class="stepper" role="group" aria-labelledby="papers-label">
+              <button type="button" data-step="-1" aria-label="نقص">−</button>
+              <input name="paper_number" inputmode="numeric" placeholder="0" aria-labelledby="papers-label">
+              <button type="button" data-step="1" aria-label="زيادة">+</button>
+            </div>
+            <small class="note">20 درهم للورقة</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>واجب التسجيل</h2>
+          <div class="segmented" role="radiogroup" aria-label="طريقة واجب التسجيل">
+            <label><input type="radio" name="mode" value="percentage" checked><span>نسبة مئوية</span></label>
+            <label><input type="radio" name="mode" value="fixed"><span>مبلغ ثابت</span></label>
+          </div>
+          <div class="row" data-show="percentage">
+            <label class="field">
+              <span>النسبة المئوية</span>
+              <span class="input"><input name="percentage" inputmode="decimal" placeholder="0"><i>%</i></span>
+            </label>
+            <label class="field">
+              <span>الأتعاب</span>
+              <span class="input"><input name="price" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+            </label>
+          </div>
+          <label class="field" data-show="fixed" hidden>
+            <span>واجب التسجيل (ثابت)</span>
+            <span class="input"><input name="inscription" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+          </label>
+          <p class="note" data-show="fixed" hidden>في هذه الحالة لا تُحتسب الأتعاب، كما في التطبيق.</p>
+        </div>
+
+        <div class="card">
+          <h2>المصاريف</h2>
+          <div class="row">
+            <label class="field">
+              <span>مصاريف الملف</span>
+              <span class="input"><input name="folder_price" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+            </label>
+            <label class="field">
+              <span>شهادة الملكية</span>
+              <span class="input"><input name="ownership" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+            </label>
+          </div>
+          <label class="switch" data-show="percentage">
+            <span><b>الضريبة على القيمة المضافة</b><small>10% من الأتعاب</small></span>
+            <input type="checkbox" name="vat" role="switch">
+          </label>
+          <label class="switch">
+            <span><b>مصاريف المحافظة</b><small>1.5% من قيمة المعاملة + الرسوم</small></span>
+            <input type="checkbox" name="isMohafada" role="switch">
+          </label>
+          <div class="row reveal" data-when="isMohafada" hidden>
+            <label class="field">
+              <span>شهادة المحافظة</span>
+              <span class="input"><input name="license" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+            </label>
+            <label class="field">
+              <span>واجب ثابت</span>
+              <span class="input"><input name="constant" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+            </label>
+          </div>
+          <label class="switch">
+            <span><b>هل يوجد رهن؟</b><small>5% حتى 250 ألف درهم، ثم 15% لما فوقها</small></span>
+            <input type="checkbox" name="isMortage" role="switch">
+          </label>
+        </div>
+
+        <div class="card result" id="result-dues" aria-live="polite"></div>
+        <button type="button" class="reset" data-reset>مسح الحقول</button>
+      </form>
+    </section>
+
+    <!-- ============ ضريبة الأرباح العقارية ============ -->
+    <section class="panel" id="panel-profit" role="tabpanel" aria-labelledby="tab-profit" hidden>
+      <form class="calc" data-calc="profit" autocomplete="off" novalidate>
+        <div class="card">
+          <h2>البيع والشراء</h2>
+          <label class="field hero">
+            <span>ثمن البيع</span>
+            <span class="input"><input name="selling_price" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+            <small class="hint" data-hint="selling_price"></small>
+          </label>
+          <div class="row">
+            <label class="field">
+              <span>ثمن الشراء</span>
+              <span class="input"><input name="purchase_price" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+              <small class="hint" data-hint="purchase_price"></small>
+            </label>
+            <label class="field">
+              <span>سنة الشراء</span>
+              <span class="input select"><select name="purchase_year" data-years></select></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>نفقات الاستثمار</h2>
+          <div class="row">
+            <label class="field">
+              <span>نفقات الاستثمار</span>
+              <span class="input"><input name="investement" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+            </label>
+            <label class="field">
+              <span>سنة النفقات</span>
+              <span class="input select"><select name="investement_year" data-years></select></span>
+            </label>
+          </div>
+          <p class="warn" data-warn="investement" hidden>حدد سنة النفقات، وإلا فلن تُحتسب نفقات الاستثمار.</p>
+        </div>
+
+        <div class="card">
+          <label class="field">
+            <span>الإبراء الضريبي</span>
+            <span class="input"><input name="tva" inputmode="decimal" placeholder="0"><i>درهم</i></span>
+          </label>
+        </div>
+
+        <div class="card result" id="result-profit" aria-live="polite"></div>
+        <button type="button" class="reset" data-reset>مسح الحقول</button>
+      </form>
+    </section>
+
+    <footer class="foot">
+      <p id="rates-info"></p>
+      <p>يعمل بدون إنترنت · <span id="version"></span></p>
+    </footer>
+  </main>
+
+  <!-- Sticky total -->
+  <div class="totalbar" id="totalbar" hidden>
+    <button type="button" class="totalbar-sum" id="totalbar-sum">
+      <span>المجموع</span>
+      <b id="totalbar-value"></b>
+    </button>
+    <button type="button" class="share" id="share" aria-label="مشاركة النتيجة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>
+      مشاركة
+    </button>
+  </div>
+
+  <!-- Install guide -->
+  <div class="sheet-backdrop" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <img class="sheet-icon" src="icons/icon-192.png" alt="" width="72" height="72">
+      <h2 id="sheet-title">ثبّت الحاسبة على هاتفك</h2>
+      <p class="sheet-sub">لتفتحها بضغطة واحدة من الشاشة الرئيسية، حتى بدون إنترنت.</p>
+
+      <!-- iPhone, outside Safari (WhatsApp, Chrome…) -->
+      <ol class="steps" data-guide="ios-other" hidden>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>
+          <div>اضغط على <b>⋯</b> أو على أيقونة <b>البوصلة</b> في أسفل الشاشة</div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>
+          <div>اختر <b>فتح في Safari</b></div></li>
+        <li><span class="ico">✓</span><div>ستظهر لك خطوات التثبيت هناك</div></li>
+        <li class="alt"><div>أو انسخ الرابط والصقه في Safari:
+          <button type="button" class="copy" id="copy-link">نسخ الرابط</button></div></li>
+      </ol>
+
+      <!-- iPhone, Safari -->
+      <ol class="steps" data-guide="ios-safari" hidden>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg></span>
+          <div>اضغط زر <b>المشاركة</b> في أسفل الشاشة<small>إن لم يظهر، اضغط <b>⋯</b> ثم <b>مشاركة</b></small></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <div>مرّر للأسفل واختر <b>إضافة إلى الشاشة الرئيسية</b></div></li>
+        <li><span class="ico">✓</span><div>اضغط <b>إضافة</b><small>تأكد أن خيار «فتح كتطبيق ويب» مفعّل إن ظهر</small></div></li>
+        <li class="alt"><div>لا تجد «إضافة إلى الشاشة الرئيسية»؟ اضغط على أيقونة <b>البوصلة</b> لفتح الصفحة في Safari أولاً.</div></li>
+      </ol>
+
+      <!-- Android, install prompt available -->
+      <div data-guide="android-prompt" hidden>
+        <button type="button" class="primary" id="install-now">تثبيت التطبيق</button>
+      </div>
+
+      <!-- Android, no prompt -->
+      <ol class="steps" data-guide="android" hidden>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></span>
+          <div>افتح الصفحة في <b>Chrome</b> واضغط <b>⋮</b> في الأعلى</div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <div>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b></div></li>
+      </ol>
+
+      <button type="button" class="later" id="sheet-later">لاحقاً</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="rates.js"></script>
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
