@@ -1,7 +1,7 @@
 /* Keeps a copy of the app on the phone so it opens without internet.
-   deploy.sh replaces 2026.12.27-1410 with the deploy time, which makes phones
+   deploy.sh replaces 2026.12.27-1453 with the deploy time, which makes phones
    download the new version. */
-var VERSION = '2026.12.27-1410';
+var VERSION = '2026.12.27-1453';
 var CACHE = 'adoul-calc-' + VERSION;
 var FILES = [
   './',

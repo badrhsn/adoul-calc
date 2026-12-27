@@ -246,8 +246,10 @@
   <!-- PDF preview -->
   <div class="sheet-backdrop" id="pdf-sheet" hidden>
     <div class="sheet pdf-sheet" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
-      <div class="sheet-grip" aria-hidden="true"></div>
-      <h2 id="pdf-title">ملف PDF</h2>
+      <div class="sheet-head">
+        <h2 id="pdf-title">ملف PDF</h2>
+        <button type="button" class="head-btn" id="pdf-close">إغلاق</button>
+      </div>
       <div class="pdf-preview" id="pdf-preview"><span class="spinner" aria-label="جارٍ الإنشاء"></span></div>
       <button type="button" class="primary" id="pdf-save" disabled>
         حفظ أو إرسال الملف
@@ -257,15 +259,16 @@
         <button type="button" class="secondary" id="share-text">مشاركة كنص</button>
         <button type="button" class="secondary" id="pdf-office">تعديل معلومات المكتب</button>
       </div>
-      <button type="button" class="later" id="pdf-close">إغلاق</button>
     </div>
   </div>
 
   <!-- Office info, shown at the top of the PDF -->
   <div class="sheet-backdrop" id="office-sheet" hidden>
     <form class="sheet office" id="office-form" role="dialog" aria-modal="true" aria-labelledby="office-title" autocomplete="off" novalidate>
-      <div class="sheet-grip" aria-hidden="true"></div>
-      <h2 id="office-title">معلومات المكتب</h2>
+      <div class="sheet-head">
+        <h2 id="office-title">معلومات المكتب</h2>
+        <button type="button" class="head-btn" id="office-cancel">إلغاء</button>
+      </div>
       <p class="sheet-sub">تظهر في رأس ملف PDF. تُحفظ على هذا الهاتف فقط.</p>
       <fieldset>
         <legend>العدل الأول</legend>
@@ -282,8 +285,9 @@
         <label class="field"><span>الدائرة (المدينة)</span><span class="input"><input name="city" dir="rtl" placeholder="اسم المدينة"></span></label>
         <label class="field"><span>العنوان</span><span class="input"><input name="address" dir="rtl" placeholder="عنوان المكتب"></span></label>
       </fieldset>
-      <button type="submit" class="primary">حفظ</button>
-      <button type="button" class="later" id="office-cancel">إلغاء</button>
+      <div class="sheet-foot">
+        <button type="submit" class="primary">حفظ</button>
+      </div>
     </form>
   </div>
 

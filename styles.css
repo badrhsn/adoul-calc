@@ -302,3 +302,26 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 14px calc(var(--safe-bott
 .office legend small { color: var(--muted); font-weight: 400; }
 .office .input input { direction: ltr; text-align: right; font-size: 16px; padding: 11px 12px; }
 .office .input input[dir="rtl"] { direction: rtl; }
+
+/* ---------- Sheet header / footer that stay visible while scrolling ---------- */
+.pdf-sheet, .office { padding-top: 0; }
+.office { padding-bottom: 0; }
+.sheet-head {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 -20px 12px; padding: 16px 20px 12px; min-height: 58px;
+  background: #fff; border-bottom: 1px solid var(--line);
+}
+.sheet-head h2 { margin: 0; font-size: 18px; }
+.head-btn {
+  position: absolute; inset-inline-start: 18px; top: 50%; transform: translateY(-50%);
+  border: 0; background: var(--field); color: var(--gold-lo);
+  border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: 700;
+}
+.head-btn:active { background: var(--gold-wash); }
+.sheet-foot {
+  position: sticky; bottom: 0; z-index: 2;
+  margin: 4px -20px 0; padding: 12px 20px calc(var(--safe-bottom) + 14px);
+  background: #fff; border-top: 1px solid var(--line);
+}
+.sheet-foot .primary { margin: 0; }
